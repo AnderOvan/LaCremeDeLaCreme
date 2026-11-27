@@ -1,17 +1,50 @@
 // src/pages/Login.jsx
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export const Login = () => {
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [mensaje, setMensaje] = useState('');
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (correo && password) {
-      setMensaje('🔥 Sesión iniciada correctamente.');
-    } else {
+    if (!correo || !password) {
       setMensaje('⚠️ Por favor completa todos los campos.');
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:8080/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo, password }),
+      });
+
+      if (!response.ok) {
+        setMensaje('❌ Credenciales incorrectas o usuario no registrado.');
+        return;
+      }
+
+      // Esperamos que el backend devuelva { token, rol, correo, nombre }
+      const data = await response.json();
+      localStorage.setItem('sesion', JSON.stringify(data));
+      
+      // Disparamos evento para que Navbar se entere sin recargar
+      window.dispatchEvent(new Event('storage'));
+
+      setMensaje('🔥 Sesión iniciada correctamente.');
+      setTimeout(() => {
+        if (data.rol === 'ADMIN') {
+          navigate('/admin/productos');
+        } else {
+          navigate('/productos');
+        }
+      }, 800);
+    } catch (error) {
+      console.error(error);
+      setMensaje('⚠️ Error de conexión con el servidor (revisa si Spring Boot está corriendo).');
     }
   };
 

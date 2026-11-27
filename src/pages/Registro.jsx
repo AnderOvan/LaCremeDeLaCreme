@@ -1,5 +1,6 @@
 // src/pages/Registro.jsx
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // Función para validar RUT Chileno SIN PUNTOS NI GUION
 export const validarRutSinFormato = (rut) => {
@@ -43,16 +44,19 @@ export const Registro = () => {
   });
 
   const [errores, setErrores] = useState({});
+  const [errorServidor, setErrorServidor] = useState('');
   const [registroExitoso, setRegistroExitoso] = useState(false);
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     if (errores[e.target.name]) {
       setErrores({ ...errores, [e.target.name]: '' });
     }
+    if (errorServidor) setErrorServidor('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nuevosErrores = {};
 
@@ -80,9 +84,35 @@ export const Registro = () => {
 
     if (Object.keys(nuevosErrores).length > 0) {
       setErrores(nuevosErrores);
-    } else {
-      setErrores({});
-      setRegistroExitoso(true);
+      return;
+    }
+
+    setErrores({});
+    setErrorServidor('');
+
+    try {
+      const response = await fetch('http://localhost:8080/api/auth/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: formData.nombre.trim(),
+          rut: formData.rut.trim().toUpperCase(),
+          correo: formData.email.trim(),
+          email: formData.email.trim(),
+          password: formData.password,
+          rol: 'USER'
+        })
+      });
+
+      if (response.ok) {
+        setRegistroExitoso(true);
+        setTimeout(() => navigate('/login'), 1500);
+      } else {
+        const textoError = await response.text();
+        setErrorServidor(textoError || '❌ No se pudo registrar el usuario (el correo o RUT ya existe).');
+      }
+    } catch (error) {
+      setErrorServidor('⚠️ Error de conexión con el servidor (revisa si Spring Boot está corriendo).');
     }
   };
 
@@ -93,10 +123,16 @@ export const Registro = () => {
           Crear <span style={{ color: '#FF3B00' }}>Cuenta</span>
         </h2>
 
+        {errorServidor && (
+          <p style={{ color: '#FF8800', textAlign: 'center', fontSize: '0.9rem', marginBottom: '1rem' }}>
+            {errorServidor}
+          </p>
+        )}
+
         {registroExitoso ? (
           <div style={{ backgroundColor: 'rgba(255, 136, 0, 0.1)', border: '1px solid #FF8800', color: '#F5F5F8', padding: '1rem', borderRadius: '8px', textAlign: 'center' }}>
             <p style={{ fontWeight: 'bold', color: '#FF8800' }}>¡Registro Exitoso!</p>
-            <p style={{ fontSize: '0.9rem' }}>Tu usuario ha sido registrado en Vulkania Gas.</p>
+            <p style={{ fontSize: '0.9rem' }}>Tu usuario ha sido registrado en Vulkania Gas. Redirigiendo al login...</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>

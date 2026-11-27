@@ -3,22 +3,72 @@ import React from 'react';
 
 export const Nosotros = () => {
   return (
-    <div style={{ backgroundColor: '#0D0D11', color: '#F5F5F8', minHeight: '80vh', padding: '3rem 1.5rem' }}>
-      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-        
-        {/* Encabezado */}
-        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-          <span style={{ color: '#FF8800', textTransform: 'uppercase', fontSize: '0.85rem', fontWeight: 'bold', letterSpacing: '1px' }}>
+    <div style={{ backgroundColor: '#0D0D11', color: '#F5F5F8', minHeight: '80vh' }}>
+      
+      {/* Hero con imagen completa de fondo y degradado encima */}
+      <section
+        style={{
+          position: 'relative',
+          width: '100%',
+          minHeight: 'clamp(380px, 49vw, 680px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          backgroundImage: `linear-gradient(180deg, rgba(13, 13, 17, 0.55) 0%, rgba(13, 13, 17, 0.78) 65%, #0D0D11 100%), url('/images/pollo.png')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center top',
+          backgroundRepeat: 'no-repeat',
+          padding: '4rem 1.5rem',
+        }}
+      >
+        <div style={{ maxWidth: '800px', margin: '0 auto', zIndex: 1 }}>
+          <span
+            style={{
+              display: 'inline-block',
+              backgroundColor: 'rgba(255, 59, 0, 0.2)',
+              border: '1px solid rgba(255, 59, 0, 0.5)',
+              color: '#FF8800',
+              padding: '0.35rem 0.9rem',
+              borderRadius: '999px',
+              textTransform: 'uppercase',
+              fontSize: '0.8rem',
+              fontWeight: 'bold',
+              letterSpacing: '1.2px',
+            }}
+          >
             Nuestra Historia
           </span>
-          <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#F5F5F8', marginTop: '0.3rem' }}>
+          <h1
+            style={{
+              fontSize: 'clamp(2.2rem, 5vw, 3.4rem)',
+              fontWeight: '900',
+              color: '#F5F5F8',
+              marginTop: '1rem',
+              marginBottom: '1rem',
+              textShadow: '0 4px 20px rgba(0, 0, 0, 0.85)',
+            }}
+          >
             Sobre <span style={{ color: '#FF3B00' }}>Vulkania Gas</span>
           </h1>
-          <p style={{ color: '#A0A0AB', fontSize: '1.1rem', maxWidth: '700px', margin: '1rem auto 0 auto', lineHeight: '1.6' }}>
+          <p
+            style={{
+              color: '#EAEAF0',
+              fontSize: '1.15rem',
+              maxWidth: '700px',
+              margin: '0 auto',
+              lineHeight: '1.6',
+              textShadow: '0 2px 12px rgba(0, 0, 0, 0.9)',
+            }}
+          >
             Nacidos al pie de los Andes, llevamos la calidez y fuerza del fuego volcánico a miles de hogares y comercios chilenos con la mayor velocidad del mercado.
           </p>
         </div>
+      </section>
 
+      {/* Contenido principal */}
+      <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '2rem 1.5rem 3.5rem' }}>
+        
         {/* Tarjetas Misión / Visión */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
           <div style={{ backgroundColor: '#18181E', border: '1px solid #2A2A35', padding: '1.8rem', borderRadius: '12px' }}>

@@ -1,6 +1,6 @@
 // src/App.jsx
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 // Layout
 import { Header } from './components/layout/Header';
@@ -15,6 +15,17 @@ import { Login } from './pages/Login';
 import { Registro } from './pages/Registro';
 import { Contacto } from './pages/Contacto';
 import { Productos } from './pages/Productos';
+import { AdminProductos } from './pages/AdminProductos';
+import { AdminUsuarios } from './pages/AdminUsuarios';
+
+// Guard para bloquear rutas si rol !== 'ADMIN'
+const RutaAdmin = ({ children }) => {
+  const sesion = JSON.parse(localStorage.getItem('sesion') || 'null');
+  if (!sesion || sesion.rol !== 'ADMIN') {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
 
 export function App() {
   return (
@@ -32,6 +43,32 @@ export function App() {
             <Route path="/registro" element={<Registro />} />
             <Route path="/contacto" element={<Contacto />} />
             <Route path="/productos" element={<Productos />} />
+
+            {/* Rutas protegidas de Administrador */}
+            <Route
+              path="/admin"
+              element={
+                <RutaAdmin>
+                  <Navigate to="/admin/productos" replace />
+                </RutaAdmin>
+              }
+            />
+            <Route
+              path="/admin/productos"
+              element={
+                <RutaAdmin>
+                  <AdminProductos />
+                </RutaAdmin>
+              }
+            />
+            <Route
+              path="/admin/usuarios"
+              element={
+                <RutaAdmin>
+                  <AdminUsuarios />
+                </RutaAdmin>
+              }
+            />
           </Routes>
         </main>
 
